@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>amine → hotfix: sorry houda</title>
+    <!-- Google Fonts: Monospace with warmth -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: #181017; /* deep plum-dark base */
+        font-family: "JetBrains Mono", "Fira Code", monospace;
+        color: #f5e8ec;
+        padding: 1.5rem;
+        line-height: 1.55;
+        position: relative;
+        font-size: 17px; /* base font size bump */
+      }
+
+      /* soft scanline overlay (very faint) */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(244, 166, 184, 0.02) 0px,
+          rgba(244, 166, 184, 0.02) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+        z-index: 999;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        background: rgba(26, 17, 24, 0.7);
+        backdrop-filter: blur(2px);
+        border-radius: 28px;
+        padding: 2rem 2rem;
+        box-shadow:
+          0 20px 35px -12px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(244, 166, 184, 0.15);
+        transition: all 0.2s ease;
+      }
+
+      /* terminal-style elements */
+      .terminal-line,
+      .boot-line {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1rem; /* bigger boot text */
+        letter-spacing: -0.02em;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .glow-pink {
+        color: #f4a6b8;
+        text-shadow: 0 0 3px rgba(244, 166, 184, 0.3);
+      }
+
+      .rose-accent {
+        color: #ff7a9c;
+      }
+
+      .comment-muted {
+        color: #b48aaa;
+        font-style: italic;
+      }
+
+      button,
+      .fake-button {
+        background: rgba(244, 166, 184, 0.12);
+        border: 1px solid #f4a6b8;
+        color: #f4a6b8;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem; /* bigger button text */
+        padding: 0.6rem 1.2rem;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: 0.2s;
+        backdrop-filter: blur(4px);
+      }
+
+      button:hover {
+        background: #f4a6b8;
+        color: #181017;
+        border-color: #f4a6b8;
+        box-shadow: 0 0 8px #f4a6b8;
+      }
+
+      .pulse-btn {
+        animation: softPulse 1.8s infinite;
+        margin-top: 1rem;
+        font-size: 1rem;
+        padding: 0.7rem 1.5rem;
+      }
+
+      @keyframes softPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(244, 166, 184, 0.4);
+          border-color: #f4a6b8;
+        }
+        70% {
+          box-shadow: 0 0 0 8px rgba(244, 166, 184, 0);
+          border-color: #ff7a9c;
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(244, 166, 184, 0);
+        }
+      }
+
+      .code-block {
+        background: #0e0b10;
+        border-left: 3px solid #f4a6b8;
+        padding: 1.2rem;
+        border-radius: 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem; /* bigger code */
+        overflow-x: auto;
+        margin: 1.5rem 0;
+        line-height: 1.5;
+      }
+
+      pre {
+        margin: 0;
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+
+      .issue-card {
+        background: #1f1820;
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin: 1.8rem 0;
+        border: 1px solid #36252f;
+      }
+
+      .issue-card p {
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .inline-code {
+        background: #2a2029;
+        padding: 0.2rem 0.5rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: #f4a6b8;
+      }
+
+      hr {
+        border: none;
+        height: 1px;
+        background: linear-gradient(90deg, #3a2a36, #f4a6b8, #3a2a36);
+        margin: 1.8rem 0;
+      }
+
+      .terminal-input-area {
+        background: #0c090e;
+        border-radius: 24px;
+        padding: 1.2rem;
+        margin-top: 2rem;
+        border: 1px solid #34222e;
+      }
+
+      .terminal-output {
+        background: #0c090e;
+        border-radius: 16px;
+        padding: 1rem;
+        max-height: 240px;
+        overflow-y: auto;
+        font-size: 0.9rem; /* bigger terminal output */
+        margin-bottom: 1rem;
+        font-family: "JetBrains Mono", monospace;
+        line-height: 1.5;
+      }
+
+      .cmd-line {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .cmd-prompt {
+        color: #f4a6b8;
+        font-size: 0.95rem;
+      }
+
+      #commandInput {
+        background: transparent;
+        border: none;
+        color: #f5e8ec;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.95rem;
+        flex: 1;
+        outline: none;
+        caret-color: #ff7a9c;
+        padding: 0.2rem 0;
+      }
+
+      .blinking-cursor::after {
+        content: "▊";
+        animation: blink 1s step-end infinite;
+        margin-left: 2px;
+        color: #ff7a9c;
+        font-size: 1rem;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .countdown-snippet {
+        background: #0e0b10;
+        padding: 1rem;
+        border-radius: 24px;
+        margin: 1.5rem 0;
+        border-left: 3px solid #e8b4c8;
+        font-size: 0.9rem;
+      }
+
+      .countdown-snippet pre {
+        font-size: 0.9rem;
+      }
+
+      .git-log {
+        font-size: 0.85rem;
+        background: #0e0b10;
+        padding: 1.2rem;
+        border-radius: 20px;
+      }
+
+      .git-log pre {
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      .falling-heart {
+        position: fixed;
+        pointer-events: none;
+        z-index: 2000;
+        font-size: 1.6rem;
+        animation: fall 2s linear forwards;
+        opacity: 0.7;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(-20vh) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(20deg);
+          opacity: 0;
+        }
+      }
+
+      .final-screen {
+        text-align: center;
+        background: rgba(244, 166, 184, 0.1);
+        border-radius: 40px;
+        padding: 2rem;
+        margin-top: 1.5rem;
+        border: 1px solid #f4a6b8;
+      }
+
+      .final-screen p {
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      .final-screen pre {
+        font-size: 1.2rem;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 1rem;
+          font-size: 15px;
+        }
+        .container {
+          padding: 1.2rem;
+        }
+        .code-block {
+          font-size: 0.8rem;
+        }
+        .terminal-line,
+        .boot-line {
+          font-size: 0.9rem;
+        }
+        button,
+        .fake-button {
+          font-size: 0.8rem;
+          padding: 0.5rem 1rem;
+        }
+        .git-log pre {
+          font-size: 0.7rem;
+        }
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      a,
+      .fake-link {
+        color: #f4a6b8;
+        text-decoration: none;
+      }
+
+      /* personal placeholder editable style */
+      [contenteditable="true"] {
+        font-size: 0.9rem;
+        background: #2a1f29;
+        border-radius: 8px;
+        padding: 0 6px;
+        min-width: 160px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 
+    yes Houda, I know you're reading the source. hi. 
+    This whole thing is built with ❤️ and a lot of shame. 
+    no roses, just JSON and regrets.
+-->
+    <div class="container" id="appRoot">
+      <!-- BOOT SEQUENCE -->
+      <div id="bootSection">
+        <div id="bootMessages" class="terminal-line"></div>
+        <div
+          id="continueBtnWrapper"
+          style="text-align: center; margin-top: 1.5rem"
+        ></div>
+      </div>
+
+      <!-- MAIN UI (hidden initially) -->
+      <div id="mainUI" style="display: none">
+        <!-- Bug Report -->
+        <div class="issue-card">
+          <div
+            style="
+              display: flex;
+              gap: 12px;
+              align-items: center;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              margin-bottom: 12px;
+            "
+          >
+            <span
+              style="
+                background: #f4a6b8;
+                color: #181017;
+                padding: 0.2rem 1rem;
+                border-radius: 40px;
+                font-size: 0.75rem;
+                font-weight: bold;
+              "
+              >🐞 BUG REPORT #001</span
+            >
+            <span class="comment-muted" style="font-size: 0.8rem"
+              >Severity: <span class="rose-accent">CRITICAL</span></span
+            >
+          </div>
+          <p style="margin: 12px 0 6px; font-size: 1rem">
+            <span class="glow-pink">Issue:</span> Mentioned ex-girlfriend in
+            conversation with Houda
+          </p>
+          <p style="font-size: 0.95rem">
+            <span class="glow-pink">Reporter:</span> Houda 💔 |
+            <span class="glow-pink">Assigned to:</span> Amine (the idiot
+            responsible)
+          </p>
+          <p style="font-size: 0.95rem">
+            <span class="glow-pink">Status:</span>
+            <span id="bugStatus">In progress — actively being fixed</span>
+          </p>
+          <div class="code-block">
+            <pre style="color: #f5e8ec; font-size: 0.9rem">/*
+ * Commit-style apology:
+ * 
+ * Listen Houda — I know bringing her up was dumb. It wasn't about her at all,
+ * it was a stupid reflex and I didn't stop to think how it would feel from your side.
+ * You're the one I'm choosing. She's legacy code I should have refactored out long ago.
+ * I'm sorry. Genuinely.
+ * 
+ * [INSERT YOUR OWN WORDS HERE]: <span contenteditable="true" id="personalApologyLine" style="background:#2a1f29; outline:none; padding:0 8px; border-radius:8px; min-width: 200px; display:inline-block; font-size:0.9rem;">Amine, write something personal</span>
+ */</pre>
+          </div>
+        </div>
+
+        <!-- interactive code block -->
+        <div>
+          <div class="code-block">
+            <pre
+              style="color: #f5e8ec; font-size: 0.9rem"
+            ><span style="color:#f4a6b8;">function</span> <span style="color:#ffb3c6;">whoAmineChoosesEveryDay</span>() {
+  <span style="color:#b48aaa;">const</span> options = [...everyGirlInTheWorld];
+  <span style="color:#b48aaa;">return</span> options.find(girl => girl.name === <span style="color:#e8b4c8;">"Houda"</span>);
+}</pre>
+          </div>
+          <div style="display: flex; justify-content: flex-end">
+            <button id="runFunctionBtn" style="font-size: 0.9rem">
+              > run function()
+            </button>
+          </div>
+          <div
+            id="functionOutput"
+            class="terminal-line"
+            style="
+              margin-top: 0.75rem;
+              font-size: 0.9rem;
+              background: #0e0b10;
+              padding: 0.7rem;
+              border-radius: 16px;
+            "
+          ></div>
+        </div>
+
+        <!-- countdown + git log -->
+        <div class="countdown-snippet">
+          <pre
+            style="margin: 0; font-size: 0.9rem"
+          >const daysUntilWeFinallyMeet = calculateDays(<span style="color:#e8b4c8;">"2026-06-08"</span>);
+<span id="countdownDisplay" style="color:#ff7a9c; font-size:0.95rem;"></span>
+<span class="comment-muted" style="font-size:0.85rem;">// don't let me screw this up before we even get there.</span></pre>
+        </div>
+
+        <div class="git-log">
+          <div style="color: #f4a6b8; margin-bottom: 8px; font-size: 0.85rem">
+            $ git log --oneline --graph
+          </div>
+          <pre style="font-size: 0.8rem; line-height: 1.55">
+commit a1b2c3d (HEAD -> main)
+Author: Amine
+Date: 27 June 2025
+    feat: Texted Houda for the first time — best merge of my life
+
+commit e4f5g6h
+Author: Amine  
+Date: 29 June 2025
+    feat: [<span contenteditable="true" id="memoryPlaceholder1" style="background:#2a1f29; border-radius:8px; padding:0 6px; font-size:0.75rem;">first voice call</span>]
+
+commit 7h8i9j0
+Author: Amine
+Date: today
+    bug: mentioned ex like an idiot
+
+commit 9k0l1m2 (current)
+Author: Amine
+Date: today
+    hotfix: apologizing properly — please merge PR #001
+            </pre>
+        </div>
+
+        <!-- terminal section -->
+        <div class="terminal-input-area">
+          <div class="terminal-output" id="termOutput">
+            <div style="font-size: 0.9rem">
+              > Welcome Houda. type <span class="rose-accent">help</span> to
+              explore
+            </div>
+            <div style="font-size: 0.9rem">
+              > or try <span class="rose-accent">sudo forgive amine</span> when
+              you’re ready 💾
+            </div>
+          </div>
+          <div class="cmd-line">
+            <span class="cmd-prompt">$&nbsp;</span>
+            <input
+              type="text"
+              id="commandInput"
+              autocomplete="off"
+              spellcheck="false"
+              style="font-size: 0.95rem"
+            />
+            <span class="blinking-cursor"></span>
+          </div>
+          <div style="font-size: 0.7rem; margin-top: 10px; opacity: 0.6">
+            ↑ history | [konami code secret]
+          </div>
+        </div>
+
+        <!-- final screen placeholder (hidden) -->
+        <div id="finalScreenContainer" style="margin-top: 1.8rem"></div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- BOOT SEQUENCE (typing effect) ----------
+      const bootLines = [
+        "> initializing apology.exe ...",
+        "> loading memory_of_us.json ✓",
+        '> running diagnostic on: "what I said today" ...',
+        "> ERROR: unexpected_ex_reference at line 1",
+        "> status: houda.mood = angry (and rightfully so)",
+        "> launching repair_protocol.sh ...",
+      ];
+      let lineIndex = 0;
+      const bootContainer = document.getElementById("bootMessages");
+      const continueWrapper = document.getElementById("continueBtnWrapper");
+
+      function typeNextLine() {
+        if (lineIndex < bootLines.length) {
+          const lineDiv = document.createElement("div");
+          lineDiv.className = "terminal-line";
+          lineDiv.textContent = bootLines[lineIndex];
+          bootContainer.appendChild(lineDiv);
+          lineIndex++;
+          setTimeout(typeNextLine, 300);
+        } else {
+          // boot complete -> show enter button
+          const enterBtn = document.createElement("button");
+          enterBtn.className = "pulse-btn";
+          enterBtn.innerHTML = "> press ENTER to continue";
+          enterBtn.onclick = () => {
+            document.getElementById("bootSection").style.display = "none";
+            document.getElementById("mainUI").style.display = "block";
+            initTerminal(); // initial commands setup
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+          };
+          continueWrapper.appendChild(enterBtn);
+        }
+      }
+      typeNextLine();
+
+      // ---------- GLOBALS for terminal simulation ----------
+      let commandHistory = [];
+      let historyIndex = -1;
+      let termOutputDiv;
+      let cmdInput;
+
+      function initTerminal() {
+        termOutputDiv = document.getElementById("termOutput");
+        cmdInput = document.getElementById("commandInput");
+        cmdInput.focus();
+        cmdInput.addEventListener("keydown", handleCommandEnter);
+        cmdInput.addEventListener("keydown", handleHistoryArrows);
+      }
+
+      function appendToTerminal(text, isError = false) {
+        const line = document.createElement("div");
+        line.style.whiteSpace = "pre-wrap";
+        line.style.fontFamily = "'JetBrains Mono', monospace";
+        line.style.fontSize = "0.9rem";
+        line.style.marginBottom = "6px";
+        line.style.borderLeft = isError ? "2px solid #ff7a9c" : "none";
+        line.style.paddingLeft = isError ? "10px" : "0";
+        line.innerHTML = text;
+        termOutputDiv.appendChild(line);
+        termOutputDiv.scrollTop = termOutputDiv.scrollHeight;
+      }
+
+      function handleHistoryArrows(e) {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (commandHistory.length === 0) return;
+          if (historyIndex === -1) historyIndex = commandHistory.length - 1;
+          else if (historyIndex > 0) historyIndex--;
+          cmdInput.value = commandHistory[historyIndex];
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (historyIndex !== -1 && historyIndex < commandHistory.length - 1) {
+            historyIndex++;
+            cmdInput.value = commandHistory[historyIndex];
+          } else if (historyIndex === commandHistory.length - 1) {
+            historyIndex = -1;
+            cmdInput.value = "";
+          }
+        }
+      }
+
+      async function handleCommandEnter(e) {
+        if (e.key !== "Enter") return;
+        const rawCmd = cmdInput.value.trim();
+        if (rawCmd === "") return;
+        commandHistory.push(rawCmd);
+        historyIndex = -1;
+        appendToTerminal(`<span style="color:#f4a6b8;">$</span> ${rawCmd}`);
+        await processCommand(rawCmd.toLowerCase());
+        cmdInput.value = "";
+        cmdInput.focus();
+      }
+
+      async function processCommand(cmd) {
+        const lower = cmd.toLowerCase();
+        if (lower === "help") {
+          appendToTerminal(
+            `available commands: whoami, ls feelings/, cat [file], sudo forgive amine, rm -rf ex, npm install trust, help`,
+          );
+        } else if (lower === "whoami") {
+          appendToTerminal(
+            `Houda — the reason Amine's commit history finally made sense`,
+          );
+        } else if (lower.startsWith("ls feelings/")) {
+          appendToTerminal(
+            `love.txt   respect.txt   excitement.txt   june_8th.txt`,
+          );
+        } else if (lower.startsWith("cat ")) {
+          const file = lower.split(" ")[1];
+          if (file === "love.txt") {
+            appendToTerminal(
+              `💗 "Houda, every time I think about our first meeting in June my chest does that weird flutter. I admire your brain, your laugh, and the way you debug my nonsense. I'm lucky."`,
+            );
+          } else if (file === "june_8th.txt") {
+            appendToTerminal(
+              `📅 June 8, 2026 — I’ll hold your hand and tell you in person that you were worth every mile and every second of waiting.`,
+            );
+          } else {
+            appendToTerminal(
+              `file not found: ${file}. Try love.txt or june_8th.txt`,
+            );
+          }
+        } else if (lower === "sudo forgive amine") {
+          appendToTerminal(`[sudo] prompt: forgive Amine? [Y/n]`, false);
+          const fakeAnswer = window.prompt("Forgive Amine? (Y/n)");
+          if (
+            fakeAnswer &&
+            (fakeAnswer.toLowerCase() === "y" ||
+              fakeAnswer.toLowerCase() === "yes")
+          ) {
+            appendToTerminal(
+              `✔️ Forgiveness accepted. Finalizing reconciliation..`,
+            );
+            showFinalScreen();
+          } else {
+            appendToTerminal(`understood. taking my time to earn it. 🤍`);
+          }
+        } else if (lower === "rm -rf ex") {
+          appendToTerminal(
+            `deleting... ✓ ex not found in database. she was never there to begin with.`,
+          );
+        } else if (lower === "npm install trust") {
+          appendToTerminal(`⏳ installing trust... ████████████████████ 100%`);
+          await new Promise((r) => setTimeout(r, 300));
+          appendToTerminal(
+            `trust@1.0.0 installed. will maintain with weekly updates.`,
+          );
+        } else {
+          appendToTerminal(
+            `command not found — but I still love you, Houda`,
+            true,
+          );
+        }
+      }
+
+      // run function button handler
+      document
+        .getElementById("runFunctionBtn")
+        ?.addEventListener("click", () => {
+          const outputDiv = document.getElementById("functionOutput");
+          outputDiv.innerHTML = "> executing whoAmineChoosesEveryDay() ...<br>";
+          setTimeout(() => {
+            outputDiv.innerHTML +=
+              "> output: Houda ❤️ (always has been, always will be)";
+            outputDiv.style.color = "#ff7a9c";
+          }, 150);
+        });
+
+      // live countdown to June 8, 2026
+      function updateCountdown() {
+        const targetDate = new Date(2026, 5, 8, 0, 0, 0);
+        const now = new Date();
+        const diff = targetDate - now;
+        if (diff <= 0) {
+          document.getElementById("countdownDisplay").innerHTML =
+            "// it's today (or already passed) — we finally met 💕";
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const minutes = Math.floor((diff % 3600000) / 60000);
+        document.getElementById("countdownDisplay").innerHTML =
+          `// → ${days} days, ${hours} hours, ${minutes} minutes until we finally meet`;
+      }
+
+      // final screen, ascii heart only appears once
+      let finalShown = false;
+      function showFinalScreen() {
+        if (finalShown) return;
+        finalShown = true;
+        const container = document.getElementById("finalScreenContainer");
+        container.innerHTML = `
+            <div class="final-screen">
+                <pre style="color:#f4a6b8; font-size: 1.2rem; line-height:1.3;">
+   💗   💗
+  ❤️     ❤️
+    ❤️ ❤️
+      ❤
+                </pre>
+                <p style="margin-top:12px; font-size:1rem;">I know one website doesn't fix it. But I wanted you to see I'm taking this seriously — because you matter that much. Je suis désolé. — Amine</p>
+                <div style="margin-top:1rem; font-size:0.75rem;" class="comment-muted">// PR merged? status: waiting for your feedback 💾</div>
+            </div>
+        `;
+        const statusSpan = document.getElementById("bugStatus");
+        if (statusSpan)
+          statusSpan.innerText = "Fixed — awaiting verification from Houda";
+      }
+
+      // --- easter egg: konami code (↑↑↓↓←→←→BA)
+      let konamiBuffer = [];
+      const konamiCode = [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowLeft",
+        "ArrowRight",
+        "b",
+        "a",
+      ];
+      function triggerHeartsRain() {
+        for (let i = 0; i < 42; i++) {
+          const heart = document.createElement("div");
+          heart.className = "falling-heart";
+          heart.innerHTML = ["💗", "🌸", "💕", "💖", "🌸"][
+            Math.floor(Math.random() * 5)
+          ];
+          heart.style.left = Math.random() * 100 + "%";
+          heart.style.animationDuration = 1.2 + Math.random() * 1.5 + "s";
+          heart.style.fontSize = 1.2 + Math.random() * 1.2 + "rem";
+          document.body.appendChild(heart);
+          setTimeout(() => {
+            heart.remove();
+          }, 2000);
+        }
+        const msgDiv = document.createElement("div");
+        msgDiv.style.position = "fixed";
+        msgDiv.style.bottom = "20px";
+        msgDiv.style.left = "20px";
+        msgDiv.style.background = "#1a1118";
+        msgDiv.style.border = "1px solid #f4a6b8";
+        msgDiv.style.padding = "8px 18px";
+        msgDiv.style.borderRadius = "40px";
+        msgDiv.style.zIndex = "9999";
+        msgDiv.style.fontFamily = "'JetBrains Mono', monospace";
+        msgDiv.style.fontSize = "0.8rem";
+        msgDiv.innerHTML =
+          "✨ cheat code activated: unlimited love unlocked 💗";
+        document.body.appendChild(msgDiv);
+        setTimeout(() => msgDiv.remove(), 3000);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        const key = e.key;
+        if (key === "b" || key === "a" || key.startsWith("Arrow")) {
+          konamiBuffer.push(key);
+          if (konamiBuffer.length > konamiCode.length) konamiBuffer.shift();
+          if (JSON.stringify(konamiBuffer) === JSON.stringify(konamiCode)) {
+            triggerHeartsRain();
+            konamiBuffer = [];
+          }
+        } else {
+          if (!key.startsWith("Arrow") && key !== "b" && key !== "a")
+            konamiBuffer = [];
+        }
+      });
+
+      window.addEventListener("load", () => {
+        if (document.getElementById("functionOutput")) {
+          document.getElementById("functionOutput").innerHTML =
+            "// click the button to see who Amine chooses";
+        }
+        setTimeout(() => {
+          if (cmdInput) cmdInput.focus();
+        }, 500);
+      });
+    </script>
+  </body>
+</html>
